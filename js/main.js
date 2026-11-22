@@ -1,5 +1,5 @@
 /**
- * Fabulous Indeed Vacations by Angela
+ * Vacation by Angela
  * Interactive functionality: Navigation, Contact Form, Carousel & Smooth UX
  */
 
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const notes = document.getElementById('tripNotes').value.trim();
 
       // Honeypot: if a bot filled the hidden field, pretend success and drop it.
-      const honeypot = document.getElementById('website_hp')?.value || '';
+      const honeypot = document.getElementById('company_website')?.value || '';
 
       // Simple validation
       if (!name) { alert('Please enter your name.'); return; }
