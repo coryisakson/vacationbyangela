@@ -111,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (preferred === 'phone' && !phone) { alert('Please provide your phone number.'); return; }
 
       const submitBtn = contactForm.querySelector('.form-submit-btn');
+      const submitLabel = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
 
       try {
@@ -141,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error('Form submission error:', err);
         showFeedback(false, name);
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send My Inquiry'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitLabel; }
       }
     });
   }
