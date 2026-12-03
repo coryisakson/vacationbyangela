@@ -219,6 +219,8 @@
                 </div>
 
                 <div class="form-group full-width">
+                  <!-- Cloudflare Turnstile spam check (the site key is public; the secret lives only in Apps Script) -->
+                  <div class="cf-turnstile" data-sitekey="0x4AAAAAAGdrIvOqqnSluXZN" data-theme="light"></div>
                   <button type="submit" class="form-submit-btn">
                     <i class="fa-solid fa-paper-plane"></i> Send My Trip Details
                   </button>
@@ -338,6 +340,7 @@
     </div>
   </footer>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="/js/main.js"></script>
 </body>
 </html>

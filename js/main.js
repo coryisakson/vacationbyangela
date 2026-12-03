@@ -89,7 +89,14 @@ document.addEventListener('DOMContentLoaded', () => {
     formFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  // Humans take a while to fill out the form; bots submit almost instantly.
+  const MIN_FILL_MS = 4000;
+  const formLoadedAt = Date.now();
+
   if (contactForm) {
+    const tsField = document.getElementById('form_sent_timestamp');
+    if (tsField) tsField.value = String(formLoadedAt);
+
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -104,27 +111,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Honeypot: if a bot filled the hidden field, pretend success and drop it.
       const honeypot = document.getElementById('company_website')?.value || '';
+      const elapsedMs = Date.now() - formLoadedAt;
+
+      // Turnstile puts its token in a hidden input inside the form.
+      const turnstileToken = contactForm.querySelector('[name="cf-turnstile-response"]')?.value || '';
 
       // Simple validation
       if (!name) { alert('Please enter your name.'); return; }
       if (preferred === 'email' && !email) { alert('Please provide your email address.'); return; }
       if (preferred === 'phone' && !phone) { alert('Please provide your phone number.'); return; }
+      if (!turnstileToken) {
+        alert('Please wait a moment for the security check to finish, then try again.');
+        return;
+      }
 
       const submitBtn = contactForm.querySelector('.form-submit-btn');
       const submitLabel = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
 
       try {
-        if (honeypot) {
+        if (honeypot || elapsedMs < MIN_FILL_MS) {
           // Bot detected — do NOT send, just show a fake success.
           contactForm.reset();
           showFeedback(true, name);
           return;
         }
 
+        // Honeypot and timing are also sent so the Apps Script can re-check
+        // them (bots that post straight to the endpoint skip this page's JS).
         const payload = {
           name, preferred, email, phone,
-          destination, timeframe, tripStyle, notes
+          destination, timeframe, tripStyle, notes,
+          turnstileToken,
+          company_website: honeypot,
+          elapsedMs
         };
 
         // Use text/plain to trigger a "simple" CORS request (no preflight),
@@ -143,6 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
         showFeedback(false, name);
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitLabel; }
+        // Turnstile tokens are single-use; get a fresh one for any next submit.
+        if (window.turnstile) window.turnstile.reset();
       }
     });
   }

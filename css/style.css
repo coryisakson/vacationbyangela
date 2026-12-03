@@ -1412,6 +1412,11 @@ h1, h2, h3, h4 {
   font-weight: 600;
 }
 
+.cf-turnstile {
+  margin-bottom: 1rem;
+  min-height: 65px; /* reserve space so the button doesn't jump when the widget loads */
+}
+
 .form-submit-btn {
   width: 100%;
   padding: 1.05rem;
